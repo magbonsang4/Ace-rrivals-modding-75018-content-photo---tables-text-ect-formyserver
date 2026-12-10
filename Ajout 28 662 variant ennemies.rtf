@@ -1,0 +1,260 @@
+{\rtf1\ansi\ansicpg1252\deff0\nouicompat{\fonttbl{\f0\fnil\fcharset0 Calibri;}{\f1\fnil Calibri;}}
+{\colortbl ;\red255\green0\blue0;\red0\green0\blue255;}
+{\*\generator Riched20 10.0.18362}\viewkind4\uc1 
+\pard\sa200\sl276\slmult1\cf1\f0\fs28\lang12 Partie A : Cr\'e9er les variantes de niveau 1 \'e0 45 (Rangs 1 \'e0 112 + 1 \'e0 4 couleurs)\par
+\cf0\fs22\par
+\par
+USE atum2_db_account;\par
+GO\par
+\par
+;WITH NiveauxA AS (\par
+    SELECT 1 AS StepIdx, 1 AS Lv\par
+    UNION ALL\par
+    SELECT StepIdx + 1, (StepIdx * 2) + 1 FROM NiveauxA WHERE StepIdx < 23\par
+),\par
+BaseMonstres AS (\par
+    SELECT m.*, ROW_NUMBER() OVER (ORDER BY m.SourceIndex, m.TextureIndex, m.UniqueNumber) AS MonIdx\par
+    FROM dbo.ti_Monster m\par
+    WHERE m.UniqueNumber < 2100000 AND m.UniqueNumber <> 2013701 AND m.SourceIndex > 0\par
+),\par
+CalcA AS (\par
+    SELECT\par
+        2100000 + ((f.MonIdx - 1) * 51) + n.StepIdx AS NewUN,\par
+        n.StepIdx, n.Lv,\par
+        CASE WHEN (n.StepIdx % 3) = 1 THEN 1 ELSE 0 END AS IsBoss,\par
+        CASE\par
+            WHEN n.Lv <= 5 THEN CASE ((f.MonIdx * 3 + n.StepIdx) % 28)\par
+                WHEN 0 THEN '[Scout]' WHEN 1 THEN '[Drone]' WHEN 2 THEN '[Raider]' WHEN 3 THEN '[Probe]'\par
+                WHEN 4 THEN '[Sentry]' WHEN 5 THEN '[Watcher]' WHEN 6 THEN '[Spark]' WHEN 7 THEN '[Cadet]'\par
+                WHEN 8 THEN '[Larva]' WHEN 9 THEN '[Pawn]' WHEN 10 THEN '[Recruit]' WHEN 11 THEN '[Bug]'\par
+                WHEN 12 THEN '[Scrap]' WHEN 13 THEN '[Rookie]' WHEN 14 THEN '[Mite]' WHEN 15 THEN '[Gnat]'\par
+                WHEN 16 THEN '[Bit]' WHEN 17 THEN '[Shard]' WHEN 18 THEN '[Flicker]' WHEN 19 THEN '[Orb]'\par
+                WHEN 20 THEN '[Prowler]' WHEN 21 THEN '[Skiff]' WHEN 22 THEN '[Hopper]' WHEN 23 THEN '[Dart]'\par
+                WHEN 24 THEN '[Glider]' WHEN 25 THEN '[Squire]' WHEN 26 THEN '[Whelp]' ELSE '[Spore]' END\par
+            WHEN n.Lv <= 10 THEN CASE ((f.MonIdx * 3 + n.StepIdx) % 28)\par
+                WHEN 0 THEN '[Mender]' WHEN 1 THEN '[Sniper]' WHEN 2 THEN '[Viper]' WHEN 3 THEN '[Medic]'\par
+                WHEN 4 THEN '[Gunner]' WHEN 5 THEN '[Hornet]' WHEN 6 THEN '[Falcon]' WHEN 7 THEN '[Striker]'\par
+                WHEN 8 THEN '[Seeker]' WHEN 9 THEN '[Runner]' WHEN 10 THEN '[Stinger]' WHEN 11 THEN '[Cobra]'\par
+                WHEN 12 THEN '[Wasp]' WHEN 13 THEN '[Bolt]' WHEN 14 THEN '[Tracer]' WHEN 15 THEN '[Hawk]'\par
+                WHEN 16 THEN '[Swift]' WHEN 17 THEN '[Sparky]' WHEN 18 THEN '[Laser]' WHEN 19 THEN '[Blaster]'\par
+                WHEN 20 THEN '[Fang]' WHEN 21 THEN '[Talon]' WHEN 22 THEN '[Jackal]' WHEN 23 THEN '[Lynx]'\par
+                WHEN 24 THEN '[Mantis]' WHEN 25 THEN '[Scarab]' WHEN 26 THEN '[Pulse]' ELSE '[Healer]' END\par
+            WHEN n.Lv <= 25 THEN CASE ((f.MonIdx * 3 + n.StepIdx) % 28)\par
+                WHEN 0 THEN '[Defender]' WHEN 1 THEN '[Stalker]' WHEN 2 THEN '[Corsair]' WHEN 3 THEN '[Guard]'\par
+                WHEN 4 THEN '[Hunter]' WHEN 5 THEN '[Marauder]' WHEN 6 THEN '[Lancer]' WHEN 7 THEN '[Raptor]'\par
+                WHEN 8 THEN '[Nomad]' WHEN 9 THEN '[Outlaw]' WHEN 10 THEN '[Vandal]' WHEN 11 THEN '[Pirate]'\par
+                WHEN 12 THEN '[Bandit]' WHEN 13 THEN '[Brawler]' WHEN 14 THEN '[Rogue]' WHEN 15 THEN '[Reaver]'\par
+                WHEN 16 THEN '[Merc]' WHEN 17 THEN '[Bruiser]' WHEN 18 THEN '[Tracker]' WHEN 19 THEN '[Warden]'\par
+                WHEN 20 THEN '[Sentinel]' WHEN 21 THEN '[Trooper]' WHEN 22 THEN '[Dragoon]' WHEN 23 THEN '[Hussar]'\par
+                WHEN 24 THEN '[Brigand]' WHEN 25 THEN '[Smuggler]' WHEN 26 THEN '[Slicer]' ELSE '[Bulwark]' END\par
+            ELSE CASE ((f.MonIdx * 3 + n.StepIdx) % 28)\par
+                WHEN 0 THEN '[Assassin]' WHEN 1 THEN '[Phantom]' WHEN 2 THEN '[Shadow]' WHEN 3 THEN '[Reaper]'\par
+                WHEN 4 THEN '[Enforcer]' WHEN 5 THEN '[Slayer]' WHEN 6 THEN '[Templar]' WHEN 7 THEN '[Crusader]'\par
+                WHEN 8 THEN '[Ravager]' WHEN 9 THEN '[Knight]' WHEN 10 THEN '[Ronin]' WHEN 11 THEN '[Warlord]'\par
+                WHEN 12 THEN '[Dread]' WHEN 13 THEN '[Berserk]' WHEN 14 THEN '[Bane]' WHEN 15 THEN '[Fury]'\par
+                WHEN 16 THEN '[Vortex]' WHEN 17 THEN '[Rift]' WHEN 18 THEN '[Storm]' WHEN 19 THEN '[Tempest]'\par
+                WHEN 20 THEN '[Wyvern]' WHEN 21 THEN '[Griffon]' WHEN 22 THEN '[Gorgon]' WHEN 23 THEN '[Basilisk]'\par
+                WHEN 24 THEN '[Cyclops]' WHEN 25 THEN '[Centaur]' WHEN 26 THEN '[Spartan]' ELSE '[Paladin]' END\par
+        END AS Tag,\par
+        CASE ((f.MonIdx + n.StepIdx) % 7) WHEN 0 THEN '\\e' WHEN 1 THEN '\\g' WHEN 2 THEN '\\c' WHEN 3 THEN '\\b' WHEN 4 THEN '\\y' WHEN 5 THEN '\\r' ELSE '\\m' END AS C1,\par
+        CASE ((f.MonIdx + n.StepIdx + 1) % 7) WHEN 0 THEN '\\e' WHEN 1 THEN '\\g' WHEN 2 THEN '\\c' WHEN 3 THEN '\\b' WHEN 4 THEN '\\y' WHEN 5 THEN '\\r' ELSE '\\m' END AS C2,\par
+        CASE ((f.MonIdx + n.StepIdx + 2) % 7) WHEN 0 THEN '\\e' WHEN 1 THEN '\\g' WHEN 2 THEN '\\c' WHEN 3 THEN '\\b' WHEN 4 THEN '\\y' WHEN 5 THEN '\\r' ELSE '\\m' END AS C3,\par
+        CASE ((f.MonIdx + n.StepIdx + 3) % 7) WHEN 0 THEN '\\e' WHEN 1 THEN '\\g' WHEN 2 THEN '\\c' WHEN 3 THEN '\\b' WHEN 4 THEN '\\y' WHEN 5 THEN '\\r' ELSE '\\m' END AS C4,\par
+        LEFT(LTRIM(RTRIM(f.MonsterName)), 8) AS Nom8,\par
+        CAST(f.HP AS BIGINT) AS OrigHP, CAST(f.Experience AS BIGINT) AS OrigExp,\par
+        f.Race, CAST(f.Speed AS INT) AS OrigSpeed,\par
+        f.MonsterItem01, f.MonsterItem02, f.MonsterItem03, f.MonsterItem04, f.MonsterItem05,\par
+        f.ControlSkill, f.SizeForServer, f.SizeForClient, f.Faction, f.MonsterForm,\par
+        f.AttackPattern, f.MovePattern,\par
+        CAST(f.Defense AS INT) AS OrigDef, CAST(f.DefenceProbability AS INT) AS OrigDefProb,\par
+        f.AlphaBlending, f.AttackObject, f.AttackRange, f.HPRecoveryTime, f.HPRecoveryValue,\par
+        f.RenderIndex, f.TextureIndex, f.SourceIndex, f.Range\par
+    FROM BaseMonstres f\par
+    CROSS JOIN NiveauxA n\par
+)\par
+INSERT INTO dbo.ti_Monster (\par
+    UniqueNumber, MonsterName, Level, Experience, HP, Race, Speed,\par
+    MonsterItem01, MonsterItem02, MonsterItem03, MonsterItem04, MonsterItem05,\par
+    ControlSkill, SizeForServer, SizeForClient, Faction, MonsterForm,\par
+    AttackPattern, MovePattern, Belligerence, Defense, DefenceProbability,\par
+    AlphaBlending, AttackObject, AttackRange, HPRecoveryTime, HPRecoveryValue,\par
+    RenderIndex, ScaleValue, TextureIndex, SourceIndex, Range\par
+)\par
+SELECT\par
+    c.NewUN,\par
+    LEFT(\par
+        CASE\par
+            WHEN c.Lv <= 5 THEN c.C1 + c.Tag + ' ' + c.Nom8 + c.C1\par
+            WHEN c.Lv <= 10 THEN c.C1 + c.Tag + c.C1 + c.C2 + c.Nom8 + c.C2\par
+            WHEN c.Lv <= 25 THEN c.C1 + c.Tag + c.C1 + c.C2 + LEFT(c.Nom8, 4) + c.C2 + c.C3 + SUBSTRING(c.Nom8, 5, 4) + c.C3\par
+            ELSE c.C1 + c.Tag + c.C1 + c.C2 + LEFT(c.Nom8, 2) + c.C2 + c.C3 + SUBSTRING(c.Nom8, 3, 3) + c.C3 + c.C4 + SUBSTRING(c.Nom8, 6, 3) + c.C4\par
+        END, 40\par
+    ),\par
+    c.Lv,\par
+    CAST(c.OrigExp * (0.50 + (c.Lv * 0.08)) * (CASE WHEN c.IsBoss = 1 THEN 1.5 ELSE 1.0 END) AS INT),\par
+    CAST(c.OrigHP * (0.40 + (c.Lv * 0.145)) * (CASE WHEN c.IsBoss = 1 THEN 1.8 ELSE 1.0 END) AS INT),\par
+    c.Race,\par
+    CAST(CASE WHEN c.OrigSpeed + (c.Lv / 6) + 10 > 250 THEN 250 ELSE c.OrigSpeed + (c.Lv / 6) + 10 END AS TINYINT),\par
+    c.MonsterItem01, c.MonsterItem02, c.MonsterItem03, c.MonsterItem04, c.MonsterItem05,\par
+    c.ControlSkill, c.SizeForServer, c.SizeForClient, c.Faction, c.MonsterForm,\par
+    c.AttackPattern, c.MovePattern, c.IsBoss,\par
+    CAST(CASE WHEN c.OrigDef + (c.Lv / 3) + (CASE WHEN c.IsBoss = 1 THEN 10 ELSE 0 END) > 250 THEN 250 ELSE c.OrigDef + (c.Lv / 3) + (CASE WHEN c.IsBoss = 1 THEN 10 ELSE 0 END) END AS TINYINT),\par
+    CAST(CASE WHEN c.OrigDefProb + (c.Lv / 4) + (CASE WHEN c.IsBoss = 1 THEN 8 ELSE 0 END) > 250 THEN 250 ELSE c.OrigDefProb + (c.Lv / 4) + (CASE WHEN c.IsBoss = 1 THEN 8 ELSE 0 END) END AS TINYINT),\par
+    c.AlphaBlending, c.AttackObject, c.AttackRange,\par
+    CASE WHEN c.Tag IN ('[Mender]', '[Medic]', '[Healer]') THEN 2500 ELSE c.HPRecoveryTime END,\par
+    CASE WHEN c.Tag IN ('[Mender]', '[Medic]', '[Healer]') THEN CASE WHEN CAST((c.OrigHP * (0.40 + (c.Lv * 0.145))) * 0.04 AS BIGINT) > 30000 THEN 30000 ELSE CAST((c.OrigHP * (0.40 + (c.Lv * 0.145))) * 0.04 AS SMALLINT) END ELSE c.HPRecoveryValue END,\par
+    c.RenderIndex,\par
+    CASE WHEN c.Lv <= 25 THEN 2 + c.IsBoss ELSE 3 + c.IsBoss END,\par
+    c.TextureIndex, c.SourceIndex, c.Range\par
+FROM CalcA c;\par
+GO\par
+----------------------------------------------------------------------------------------------------\par
+\cf1\fs28 Partie B : Cr\'e9er les variantes de niveau 47 \'e0 100 (Rangs 113 \'e0 196 + 5 \'e0 7 couleurs)\par
+\cf0\fs22\par
+\par
+USE atum2_db_account;\par
+GO\par
+\par
+;WITH NiveauxB AS (\par
+    SELECT 24 AS StepIdx, 47 AS Lv\par
+    UNION ALL\par
+    SELECT StepIdx + 1, CASE WHEN (StepIdx * 2) + 1 > 100 THEN 100 ELSE (StepIdx * 2) + 1 END\par
+    FROM NiveauxB WHERE StepIdx < 51\par
+),\par
+BaseMonstres AS (\par
+    SELECT m.*, ROW_NUMBER() OVER (ORDER BY m.SourceIndex, m.TextureIndex, m.UniqueNumber) AS MonIdx\par
+    FROM dbo.ti_Monster m\par
+    WHERE m.UniqueNumber < 2100000 AND m.UniqueNumber <> 2013701 AND m.SourceIndex > 0\par
+),\par
+CalcB AS (\par
+    SELECT\par
+        2100000 + ((f.MonIdx - 1) * 51) + n.StepIdx AS NewUN,\par
+        n.StepIdx, n.Lv,\par
+        CASE WHEN (n.StepIdx % 3) = 1 OR n.Lv = 100 THEN 1 ELSE 0 END AS IsBoss,\par
+        CASE\par
+            WHEN n.Lv <= 65 THEN CASE ((f.MonIdx * 3 + n.StepIdx) % 28)\par
+                WHEN 0 THEN '[Custodian]' WHEN 1 THEN '[Valkyrie]' WHEN 2 THEN '[Specter]' WHEN 3 THEN '[Nemesis]'\par
+                WHEN 4 THEN '[Banshee]' WHEN 5 THEN '[Warlock]' WHEN 6 THEN '[Vanguard]' WHEN 7 THEN '[Zealot]'\par
+                WHEN 8 THEN '[Seraph]' WHEN 9 THEN '[Oracle]' WHEN 10 THEN '[Phoenix]' WHEN 11 THEN '[Harbinger]'\par
+                WHEN 12 THEN '[Wraith]' WHEN 13 THEN '[Lich]' WHEN 14 THEN '[Demon]' WHEN 15 THEN '[Fiend]'\par
+                WHEN 16 THEN '[Hellion]' WHEN 17 THEN '[Inferno]' WHEN 18 THEN '[Eclipse]' WHEN 19 THEN '[Nova]'\par
+                WHEN 20 THEN '[Quasar]' WHEN 21 THEN '[Pulsar]' WHEN 22 THEN '[Astral]' WHEN 23 THEN '[Aether]'\par
+                WHEN 24 THEN '[Inquisit]' WHEN 25 THEN '[Judge]' WHEN 26 THEN '[Marshal]' ELSE '[Legate]' END\par
+            WHEN n.Lv <= 85 THEN CASE ((f.MonIdx * 3 + n.StepIdx) % 28)\par
+                WHEN 0 THEN '[Destroyer]' WHEN 1 THEN '[Goliath]' WHEN 2 THEN '[Titan]' WHEN 3 THEN '[Colossus]'\par
+                WHEN 4 THEN '[Behemoth]' WHEN 5 THEN '[Juggernaut]' WHEN 6 THEN '[Leviathan]' WHEN 7 THEN '[Monolith]'\par
+                WHEN 8 THEN '[Doom]' WHEN 9 THEN '[Overlord]' WHEN 10 THEN '[Hydra]' WHEN 11 THEN '[Kraken]'\par
+                WHEN 12 THEN '[Cerberus]' WHEN 13 THEN '[Chimera]' WHEN 14 THEN '[Dragon]' WHEN 15 THEN '[Bahamut]'\par
+                WHEN 16 THEN '[Tiamat]' WHEN 17 THEN '[Ouroboros]' WHEN 18 THEN '[Anubis]' WHEN 19 THEN '[Osiris]'\par
+                WHEN 20 THEN '[Minotaur]' WHEN 21 THEN '[Manticore]' WHEN 22 THEN '[Fenrir]' WHEN 23 THEN '[Jormung]'\par
+                WHEN 24 THEN '[Abaddon]' WHEN 25 THEN '[Apollyon]' WHEN 26 THEN '[Calamity]' ELSE '[Cataclysm]' END\par
+            ELSE CASE ((f.MonIdx * 3 + n.StepIdx) % 28)\par
+                WHEN 0 THEN '[Commander]' WHEN 1 THEN '[Omega]' WHEN 2 THEN '[Admiral]' WHEN 3 THEN '[Imperator]'\par
+                WHEN 4 THEN '[Sovereign]' WHEN 5 THEN '[Archon]' WHEN 6 THEN '[Apex]' WHEN 7 THEN '[Genesis]'\par
+                WHEN 8 THEN '[GodBoss]' WHEN 9 THEN '[Emperor]' WHEN 10 THEN '[Celestial]' WHEN 11 THEN '[Immortal]'\par
+                WHEN 12 THEN '[Ragnarok]' WHEN 13 THEN '[VoidGod]' WHEN 14 THEN '[Chronos]' WHEN 15 THEN '[Hyperion]'\par
+                WHEN 16 THEN '[Atlas]' WHEN 17 THEN '[Zeus]' WHEN 18 THEN '[Odin]' WHEN 19 THEN '[Thor]'\par
+                WHEN 20 THEN '[Ares]' WHEN 21 THEN '[Hades]' WHEN 22 THEN '[Poseidon]' WHEN 23 THEN '[Apollo]'\par
+                WHEN 24 THEN '[Cosmos]' WHEN 25 THEN '[Infinity]' WHEN 26 THEN '[Eternity]' ELSE '[Supreme]' END\par
+        END AS Tag,\par
+        CASE ((f.MonIdx + n.StepIdx) % 7) WHEN 0 THEN '\\e' WHEN 1 THEN '\\g' WHEN 2 THEN '\\c' WHEN 3 THEN '\\b' WHEN 4 THEN '\\y' WHEN 5 THEN '\\r' ELSE '\\m' END AS C1,\par
+        CASE ((f.MonIdx + n.StepIdx + 1) % 7) WHEN 0 THEN '\\e' WHEN 1 THEN '\\g' WHEN 2 THEN '\\c' WHEN 3 THEN '\\b' WHEN 4 THEN '\\y' WHEN 5 THEN '\\r' ELSE '\\m' END AS C2,\par
+        CASE ((f.MonIdx + n.StepIdx + 2) % 7) WHEN 0 THEN '\\e' WHEN 1 THEN '\\g' WHEN 2 THEN '\\c' WHEN 3 THEN '\\b' WHEN 4 THEN '\\y' WHEN 5 THEN '\\r' ELSE '\\m' END AS C3,\par
+        CASE ((f.MonIdx + n.StepIdx + 3) % 7) WHEN 0 THEN '\\e' WHEN 1 THEN '\\g' WHEN 2 THEN '\\c' WHEN 3 THEN '\\b' WHEN 4 THEN '\\y' WHEN 5 THEN '\\r' ELSE '\\m' END AS C4,\par
+        CASE ((f.MonIdx + n.StepIdx + 4) % 7) WHEN 0 THEN '\\e' WHEN 1 THEN '\\g' WHEN 2 THEN '\\c' WHEN 3 THEN '\\b' WHEN 4 THEN '\\y' WHEN 5 THEN '\\r' ELSE '\\m' END AS C5,\par
+        CASE ((f.MonIdx + n.StepIdx + 5) % 7) WHEN 0 THEN '\\e' WHEN 1 THEN '\\g' WHEN 2 THEN '\\c' WHEN 3 THEN '\\b' WHEN 4 THEN '\\y' WHEN 5 THEN '\\r' ELSE '\\m' END AS C6,\par
+        CASE ((f.MonIdx + n.StepIdx + 6) % 7) WHEN 0 THEN '\\e' WHEN 1 THEN '\\g' WHEN 2 THEN '\\c' WHEN 3 THEN '\\b' WHEN 4 THEN '\\y' WHEN 5 THEN '\\r' ELSE '\\m' END AS C7,\par
+        LEFT(LTRIM(RTRIM(f.MonsterName)), 8) AS Nom8,\par
+        CAST(f.HP AS BIGINT) AS OrigHP, CAST(f.Experience AS BIGINT) AS OrigExp,\par
+        f.Race, CAST(f.Speed AS INT) AS OrigSpeed,\par
+        f.MonsterItem01, f.MonsterItem02, f.MonsterItem03, f.MonsterItem04, f.MonsterItem05,\par
+        f.ControlSkill, f.SizeForServer, f.SizeForClient, f.Faction, f.MonsterForm,\par
+        f.AttackPattern, f.MovePattern,\par
+        CAST(f.Defense AS INT) AS OrigDef, CAST(f.DefenceProbability AS INT) AS OrigDefProb,\par
+        f.AlphaBlending, f.AttackObject, f.AttackRange, f.HPRecoveryTime, f.HPRecoveryValue,\par
+        f.RenderIndex, f.TextureIndex, f.SourceIndex, f.Range\par
+    FROM BaseMonstres f\par
+    CROSS JOIN NiveauxB n\par
+)\par
+INSERT INTO dbo.ti_Monster (\par
+    UniqueNumber, MonsterName, Level, Experience, HP, Race, Speed,\par
+    MonsterItem01, MonsterItem02, MonsterItem03, MonsterItem04, MonsterItem05,\par
+    ControlSkill, SizeForServer, SizeForClient, Faction, MonsterForm,\par
+    AttackPattern, MovePattern, Belligerence, Defense, DefenceProbability,\par
+    AlphaBlending, AttackObject, AttackRange, HPRecoveryTime, HPRecoveryValue,\par
+    RenderIndex, ScaleValue, TextureIndex, SourceIndex, Range\par
+)\par
+SELECT\par
+    c.NewUN,\par
+    LEFT(\par
+        CASE\par
+            WHEN c.Lv <= 65 THEN c.C1 + LEFT(c.Tag, 5) + c.C1 + c.C2 + SUBSTRING(c.Tag, 6, 6) + c.C2 + c.C3 + LEFT(c.Nom8, 2) + c.C3 + c.C4 + SUBSTRING(c.Nom8, 3, 3) + c.C4 + c.C5 + SUBSTRING(c.Nom8, 6, 3) + c.C5\par
+            WHEN c.Lv <= 85 THEN c.C1 + LEFT(c.Tag, 5) + c.C1 + c.C2 + SUBSTRING(c.Tag, 6, 6) + c.C2 + c.C3 + LEFT(c.Nom8, 2) + c.C3 + c.C4 + SUBSTRING(c.Nom8, 3, 2) + c.C4 + c.C5 + SUBSTRING(c.Nom8, 5, 2) + c.C5 + c.C6 + SUBSTRING(c.Nom8, 7, 2) + c.C6\par
+            ELSE c.C1 + LEFT(c.Tag, 4) + c.C1 + c.C2 + SUBSTRING(c.Tag, 5, 4) + c.C2 + c.C3 + SUBSTRING(c.Tag, 9, 4) + c.C3 + c.C4 + LEFT(c.Nom8, 2) + c.C4 + c.C5 + SUBSTRING(c.Nom8, 3, 2) + c.C5 + c.C6 + SUBSTRING(c.Nom8, 5, 2) + c.C6 + c.C7 + SUBSTRING(c.Nom8, 7, 2) + c.C7\par
+        END, 40\par
+    ),\par
+    c.Lv,\par
+    CAST(c.OrigExp * (0.50 + (c.Lv * 0.08)) * (CASE WHEN c.IsBoss = 1 THEN 1.5 ELSE 1.0 END) AS INT),\par
+    CAST(c.OrigHP * (0.40 + (c.Lv * 0.145)) * (CASE WHEN c.IsBoss = 1 THEN 1.8 ELSE 1.0 END) AS INT),\par
+    c.Race,\par
+    CAST(CASE WHEN c.OrigSpeed + (c.Lv / 6) + 15 > 250 THEN 250 ELSE c.OrigSpeed + (c.Lv / 6) + 15 END AS TINYINT),\par
+    c.MonsterItem01, c.MonsterItem02, c.MonsterItem03, c.MonsterItem04, c.MonsterItem05,\par
+    c.ControlSkill, c.SizeForServer, c.SizeForClient, c.Faction, c.MonsterForm,\par
+    c.AttackPattern, c.MovePattern, c.IsBoss,\par
+    CAST(CASE WHEN c.OrigDef + (c.Lv / 3) + (CASE WHEN c.IsBoss = 1 THEN 10 ELSE 0 END) > 250 THEN 250 ELSE c.OrigDef + (c.Lv / 3) + (CASE WHEN c.IsBoss = 1 THEN 10 ELSE 0 END) END AS TINYINT),\par
+    CAST(CASE WHEN c.OrigDefProb + (c.Lv / 4) + (CASE WHEN c.IsBoss = 1 THEN 8 ELSE 0 END) > 250 THEN 250 ELSE c.OrigDefProb + (c.Lv / 4) + (CASE WHEN c.IsBoss = 1 THEN 8 ELSE 0 END) END AS TINYINT),\par
+    c.AlphaBlending, c.AttackObject, c.AttackRange,\par
+    CASE WHEN c.Tag IN ('[Oracle]', '[Seraph]') THEN 2500 ELSE c.HPRecoveryTime END,\par
+    CASE WHEN c.Tag IN ('[Oracle]', '[Seraph]') THEN CASE WHEN CAST((c.OrigHP * (0.40 + (c.Lv * 0.145))) * 0.04 AS BIGINT) > 30000 THEN 30000 ELSE CAST((c.OrigHP * (0.40 + (c.Lv * 0.145))) * 0.04 AS SMALLINT) END ELSE c.HPRecoveryValue END,\par
+    c.RenderIndex,\par
+    CASE WHEN c.Lv <= 55 THEN 3 + c.IsBoss WHEN c.Lv <= 85 THEN 4 + (CASE WHEN c.IsBoss = 1 THEN 1 ELSE 0 END) ELSE 5 END,\par
+    c.TextureIndex, c.SourceIndex, c.Range\par
+FROM CalcB c;\par
+GO\par
+------------------------------------------------------\par
+\cf1\fs28 C. Partie Loot \cf0\fs22\par
+\par
+USE atum2_db_account;\par
+GO\par
+\par
+;WITH TousMonstresBase AS (\par
+    SELECT m.UniqueNumber AS OrigUN,\par
+           ROW_NUMBER() OVER (ORDER BY m.SourceIndex, m.TextureIndex, m.UniqueNumber) AS MonIdx\par
+    FROM dbo.ti_Monster m\par
+    WHERE m.UniqueNumber < 2100000 AND m.UniqueNumber <> 2013701 AND m.SourceIndex > 0\par
+)\par
+INSERT INTO dbo.ti_MonsterItem (MonsterUniqueNumber, ItemNum, MinCount, MaxCount, Probability, PrefixProbability, SuffixProbability)\par
+SELECT\par
+    2100000 + ((f.MonIdx - 1) * 51) + n.StepIdx,\par
+    mi.ItemNum, mi.MinCount, mi.MaxCount, mi.Probability, mi.PrefixProbability, mi.SuffixProbability\par
+FROM TousMonstresBase f\par
+CROSS JOIN (\par
+    SELECT DISTINCT ((UniqueNumber - 2100001) % 51) + 1 AS StepIdx\par
+    FROM dbo.ti_Monster\par
+    WHERE UniqueNumber >= 2100000\par
+) n\par
+JOIN dbo.ti_MonsterItem mi ON mi.MonsterUniqueNumber = f.OrigUN;\par
+GO\par
+\lang1036 ------------------------------------------------------------\par
+\cf2\par
+\cf1\fs28 Commande d'annulation compl\'e8te (Parties A + B + Loots \f1\emdash\f0  NE PAS EX\'c9CUTER sauf en cas d'erreur)\cf0\fs22\par
+\par
+\par
+USE atum2_db_account;\par
+GO\par
+\par
+DELETE FROM dbo.ti_MonsterItem\par
+WHERE MonsterUniqueNumber >= 2100000;\par
+GO\par
+\par
+DELETE FROM dbo.ti_Monster\par
+WHERE UniqueNumber >= 2100000;\par
+GO\par
+\par
+-------------------------------------------------------------------------------\par
+\cf1\fs28 Explication d\'e9taill\'e9e de la commande d'annulation :\cf0\fs22\par
+\par
+1. DELETE FROM dbo.ti_MonsterItem WHERE MonsterUniqueNumber >= 2100000; : Supprime uniquement tous les loots associ\'e9s aux 28 662 variantes cr\'e9\'e9es par les Parties A et B (UniqueNumber 2100001 \'e0 2128662).\par
+2. DELETE FROM dbo.ti_Monster WHERE UniqueNumber >= 2100000; : Supprime uniquement les 28 662 monstres cr\'e9\'e9s par les Parties A (Lv 1\f1\endash 45) et B (Lv 47\endash 100), laissant 100 % de vos monstres d'origine, votre A-Gear Titan (2013701), vos armes, vos vaisseaux et vos skills intactes.\f0\lang12\par
+}
+ 

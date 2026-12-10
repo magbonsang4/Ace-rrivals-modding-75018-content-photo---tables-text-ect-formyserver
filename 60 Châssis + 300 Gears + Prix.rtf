@@ -1,0 +1,250 @@
+{\rtf1\ansi\ansicpg1252\deff0\nouicompat{\fonttbl{\f0\fnil\fcharset0 Calibri;}{\f1\fnil Calibri;}{\f2\fnil\fcharset1 Cambria Math;}{\f3\fnil\fcharset0 Cambria Math;}}
+{\*\generator Riched20 10.0.18362}{\*\mmathPr\mmathFont2\mwrapIndent1440 }\viewkind4\uc1 
+\pard\sa200\sl276\slmult1\f0\fs22\lang12 Gears (300 Gears + 60 Ch\'e2ssis + Modifs + Prix + Tri)\par
+\par
+USE atum2_db_account;\par
+\par
+DELETE FROM dbo.ti_Shop WHERE ItemNum BETWEEN 8510001 AND 8510999;\par
+DELETE FROM dbo.ti_Item WHERE ItemNum BETWEEN 8510001 AND 8510999;\par
+\par
+DECLARE @MaxOrder INT;\par
+SELECT @MaxOrder = ISNULL(MAX(ShopOrder), 0) FROM dbo.ti_Shop;\par
+\par
+INSERT INTO dbo.ti_Shop (ShopOrder, UniqueNumber, ItemNum)\par
+SELECT\par
+    @MaxOrder + ROW_NUMBER() OVER (ORDER BY bc.UniqueNumber ASC, b.ReqUnitKind ASC, b.ReqMinLevel ASC, b.ItemNum ASC),\par
+    bc.UniqueNumber,\par
+    b.ItemNum\par
+FROM atum2_db_account_EP2backup.dbo.ti_Item b\par
+CROSS JOIN (SELECT 9006 AS UniqueNumber UNION ALL SELECT 9106 UNION ALL SELECT 9289) bc\par
+WHERE b.Kind = 16\par
+  AND b.ReqMinLevel BETWEEN 2 AND 100\par
+  AND b.ItemNum NOT IN (SELECT DISTINCT ItemNum FROM atum2_db_account_EP2backup.dbo.ti_Shop WHERE ItemNum IS NOT NULL)\par
+  AND NOT EXISTS (SELECT 1 FROM dbo.ti_Shop s WHERE s.UniqueNumber = bc.UniqueNumber AND s.ItemNum = b.ItemNum);\par
+\par
+IF OBJECT_ID('tempdb..#C60') IS NOT NULL DROP TABLE #C60;\par
+CREATE TABLE #C60 (Idx INT, Lv INT, Src INT, Nom VARCHAR(40), Hp FLOAT, Sp FLOAT, Dr FLOAT, Fl FLOAT, Wgt SMALLINT, Def TINYINT, Hit SMALLINT, Lck TINYINT);\par
+INSERT INTO #C60 VALUES\par
+(1, 2, 8010500,'[P1 Solo] Shock-Evasion',2550,2700,80,1500,10,0,18,30),\par
+(2, 2, 8011500,'[P1 Solo] Storm-Ciblage',2700,2850,80,1400,12,0,35,28),\par
+(3, 2, 8012500,'[P1 Solo] Healer-SoinHP',3200,3400,150,1300,18,0,12,15),\par
+(4, 2, 8013500,'[P1 Solo] Tank-Brouilleur',4600,4300,105,1100,28,26,8,25),\par
+(5, 2, 8010500,'[P1 Hyb3] Valkyrie Assaut',3400,3400,100,1450,15,8,25,25),\par
+(6, 2, 8012500,'[P1 Hyb3] Bastion Aegis',3900,4100,140,1300,22,14,15,20),\par
+(7, 12,8010500,'[P2 Solo] Shock-Cryo',5100,5400,120,1600,10,0,22,32),\par
+(8, 12,8011500,'[P2 Solo] Storm-Portee',5400,5700,120,1500,12,0,40,30),\par
+(9, 12,8013500,'[P2 Solo] Tank-Bouclier',9200,8800,140,1200,28,28,10,28),\par
+(10,12,8010500,'[P2 Hyb3] Balistique Crit',6800,7000,150,1550,15,8,30,32),\par
+(11,12,8011500,'[P2 Hyb3] Tempete Cryo',6600,7200,150,1650,14,6,28,32),\par
+(12,12,8013500,'[P2 Hyb4] Deluvium Tactique',8500,8200,170,1350,26,24,18,22),\par
+(13,22,8012500,'[P3 Solo] Healer-Bouclier',12500,13500,240,1450,18,0,15,20),\par
+(14,22,8010500,'[P3 Solo] Shock-Critique',10200,10800,180,1750,10,0,26,38),\par
+(15,22,8013500,'[P3 Solo] Tank-BombeAoE',18500,17200,210,1350,28,28,14,26),\par
+(16,22,8011500,'[P3 Hyb4] Guidage Mortel',13600,14200,220,1700,14,8,35,32),\par
+(17,22,8012500,'[P3 Hyb4] Gardien Soigneur',15500,16200,280,1500,20,16,20,24),\par
+(18,22,8013500,'[P3 Hyb4] Ogive Devastatrice',16800,15800,210,1450,25,20,24,30),\par
+(19,32,8011500,'[P4 Solo] Storm-Artilleur',19500,20000,260,1750,12,0,42,35),\par
+(20,32,8012500,'[P4 Solo] Healer-Spirit',22000,24500,340,1600,18,0,18,22),\par
+(21,32,8010500,'[P4 Solo] Shock-Attaque',18700,19800,260,1850,10,0,30,40),\par
+(22,32,8011500,'[P4 Hyb4] Sniper Orbital',25000,26000,310,1850,14,8,45,38),\par
+(23,32,8010500,'[P4 Hyb4] Valkyrie Fantome',24500,26500,310,1950,12,8,35,42),\par
+(24,32,8013500,'[P4 Hyb5] Colosse Blinde',32000,30500,340,1450,28,28,20,26),\par
+(25,42,8013500,'[P5 Solo] Tank-Reduction',58000,54000,430,1500,30,30,14,30),\par
+(26,42,8011500,'[P5 Solo] Storm-Focalise',34000,35500,380,1850,12,0,45,36),\par
+(27,42,8012500,'[P5 Solo] Healer-Evasion',41000,43000,500,1700,18,0,22,32),\par
+(28,42,8010500,'[P5 Hyb5] Salve Chirurgicale',43000,44500,450,1950,14,10,46,42),\par
+(29,42,8012500,'[P5 Hyb5] Bastion Reparateur',48000,50000,540,1700,20,18,24,28),\par
+(30,42,8013500,'[P5 Hyb5] Essaim Focalise',46000,45000,440,1750,24,20,38,34),\par
+(31,52,8010500,'[P6 Solo] Shock-RafaleAdv',50000,56000,550,2200,10,0,34,45),\par
+(32,52,8011500,'[P6 Solo] Storm-OgiveAdv',52000,54000,550,2050,12,0,46,40),\par
+(33,52,8013500,'[P6 Solo] Tank-AegisAdv',90000,85000,620,1600,30,32,16,32),\par
+(34,52,8013500,'[P6 Hyb5] Apocalypse AoE',72000,70000,640,1800,25,24,36,38),\par
+(35,52,8010500,'[P6 Hyb5] Valkyrie Assaut II',68000,74000,650,2250,12,10,38,46),\par
+(36,52,8012500,'[P6 Hyb5] Archonte Energetique',74000,78000,740,1950,20,16,32,34),\par
+(37,62,8012500,'[P7 Solo] Healer-Surcharge',92000,96000,950,2050,18,0,26,30),\par
+(38,62,8010500,'[P7 Solo] Shock-Perforateur',76500,81000,750,2250,10,0,42,48),\par
+(39,62,8011500,'[P7 Solo] Storm-SniperAdv',78000,82000,750,2150,12,0,50,42),\par
+(40,62,8011500,'[P7 Hyb5] Nemesis Sniper',102000,106000,880,2250,14,12,50,46),\par
+(41,62,8013500,'[P7 Hyb6] Leviathan Bombardier',115000,110000,860,1850,26,26,38,40),\par
+(42,62,8012500,'[P7 Hyb6] Seraphin Regen',110000,118000,1020,2050,20,18,32,34),\par
+(43,72,8013500,'[P8 Solo] Tank-Forteresse',195000,185000,1150,1800,30,34,18,35),\par
+(44,72,8010500,'[P8 Solo] Shock-VitesseMax',110500,117000,1000,2400,10,0,44,50),\par
+(45,72,8012500,'[P8 Solo] Healer-Siphon',132000,140000,1200,2150,18,0,30,32),\par
+(46,72,8013500,'[P8 Hyb6] Croiseur Supreme',155000,152000,1180,2050,25,24,44,44),\par
+(47,72,8011500,'[P8 Hyb6] Inquisiteur Cryo',148000,154000,1180,2300,14,12,48,44),\par
+(48,72,8013500,'[P8 Hyb6] Deluvium Integral',175000,168000,1320,1800,28,32,26,30),\par
+(49,82,8011500,'[P9 Solo] Storm-Destructeur',155000,162000,1350,2350,12,0,52,48),\par
+(50,82,8013500,'[P9 Solo] Tank-Juggernaut',270000,255000,1500,1950,32,36,20,38),\par
+(51,82,8012500,'[P9 Solo] Healer-AegisMax',185000,195000,1750,2250,18,0,34,36),\par
+(52,82,8010500,'[P9 Hyb6] Faucon Stellaire',205000,215000,1550,2550,12,12,50,52),\par
+(53,82,8012500,'[P9 Hyb6] Gardien Eternel',225000,235000,1800,2150,20,22,38,38),\par
+(54,82,8013500,'[P9 Hyb6] Titan Absolu',250000,240000,1650,1900,30,35,30,34),\par
+(55,92,8010500,'[P10 Solo] Apex Shock',212500,225000,1800,2700,10,0,52,58),\par
+(56,92,8011500,'[P10 Solo] Apex Storm',220000,230000,1800,2600,12,0,58,54),\par
+(57,92,8013500,'[P10 Solo] Apex Tank',380000,355000,2100,2000,32,38,24,42),\par
+(58,92,8010500,'[P10 Hyb6] Omega Polyvalent',295000,300000,2200,2600,16,18,52,54),\par
+(59,92,8012500,'[P10 Hyb6] Seraphin Ultime',315000,330000,2550,2400,20,24,44,46),\par
+(60,92,8013500,'[P10 Hyb6] Deluvium Ultime',365000,355000,2400,2150,30,38,36,40);\par
+\par
+DECLARE @Idx INT, @Lv INT, @Src INT, @Nom VARCHAR(40), @Hp FLOAT, @Sp FLOAT, @Dr FLOAT, @Fl FLOAT, @Wgt SMALLINT, @Def TINYINT, @Hit SMALLINT, @Lck TINYINT;\par
+DECLARE cur60 CURSOR FOR SELECT Idx, Lv, Src, Nom, Hp, Sp, Dr, Fl, Wgt, Def, Hit, Lck FROM #C60;\par
+OPEN cur60; FETCH NEXT FROM cur60 INTO @Idx, @Lv, @Src, @Nom, @Hp, @Sp, @Dr, @Fl, @Wgt, @Def, @Hit, @Lck;\par
+WHILE @@FETCH_STATUS = 0 BEGIN\par
+    SELECT * INTO #One60 FROM atum2_db_account_EP2backup.dbo.ti_Item WHERE ItemNum = @Src;\par
+    UPDATE #One60 SET ItemNum = 8510000 + @Idx, ItemName = @Nom, ReqUnitKind = 65535, ReqMinLevel = @Lv, CashPrice = 0,\par
+        Price = CASE @Lv WHEN 2 THEN 0 WHEN 12 THEN 8000 WHEN 22 THEN 20000 WHEN 32 THEN 45000 WHEN 42 THEN 85000 WHEN 52 THEN 140000 WHEN 62 THEN 210000 WHEN 72 THEN 300000 WHEN 82 THEN 420000 ELSE 550000 END,\par
+        Weight = @Wgt, Defense = @Def, HitRate = @Hit, Luck = @Lck,\par
+        DestParameter1 = 13, ParameterValue1 = @Hp, DestParameter2 = 89, ParameterValue2 = @Sp,\par
+        DestParameter3 = 160, ParameterValue3 = @Dr, DestParameter4 = 14, ParameterValue4 = @Fl;\par
+    INSERT INTO atum2_db_account.dbo.ti_Item SELECT * FROM #One60; DROP TABLE #One60;\par
+    FETCH NEXT FROM cur60 INTO @Idx, @Lv, @Src, @Nom, @Hp, @Sp, @Dr, @Fl, @Wgt, @Def, @Hit, @Lck;\par
+END; CLOSE cur60; DEALLOCATE cur60;\par
+DROP TABLE #C60;\par
+\par
+DECLARE @MG INT; SELECT @MG = ISNULL(MAX(ShopOrder),0) FROM dbo.ti_Shop;\par
+INSERT INTO dbo.ti_Shop (ShopOrder, UniqueNumber, ItemNum)\par
+SELECT @MG + ROW_NUMBER() OVER (ORDER BY sh.UniqueNumber, i.ReqMinLevel, i.ItemNum), sh.UniqueNumber, i.ItemNum\par
+FROM dbo.ti_Item i\par
+CROSS JOIN (SELECT 9006 AS UniqueNumber UNION ALL SELECT 9106 UNION ALL SELECT 9289) sh\par
+WHERE i.ItemNum BETWEEN 8510001 AND 8510060;\par
+\par
+UPDATE dbo.ti_Item\par
+SET ReqUnitKind = 65535,\par
+    Price = CASE\par
+        WHEN ReqMinLevel <= 10  THEN 2500\par
+        WHEN ReqMinLevel <= 20  THEN 8000\par
+        WHEN ReqMinLevel <= 30  THEN 20000\par
+        WHEN ReqMinLevel <= 40  THEN 45000\par
+        WHEN ReqMinLevel <= 50  THEN 85000\par
+        WHEN ReqMinLevel <= 60  THEN 140000\par
+        WHEN ReqMinLevel <= 70  THEN 210000\par
+        WHEN ReqMinLevel <= 80  THEN 300000\par
+        WHEN ReqMinLevel <= 90  THEN 420000\par
+        ELSE 550000\par
+    END,\par
+    Weight  = CASE WHEN ItemNum % 3 = 1 THEN 10 WHEN ItemNum % 3 = 2 THEN 28 ELSE 18 END,\par
+    Defense = CASE WHEN ItemNum % 3 = 1 THEN 0  WHEN ItemNum % 3 = 2 THEN 28 ELSE 12 END,\par
+    HitRate = CASE WHEN ItemNum % 3 = 1 THEN 28 WHEN ItemNum % 3 = 2 THEN 10 ELSE 22 END,\par
+    Luck    = CASE WHEN ItemNum % 3 = 1 THEN 30 WHEN ItemNum % 3 = 2 THEN 26 ELSE 24 END,\par
+    DestParameter1 = 13,\par
+    ParameterValue1 = CASE\par
+        WHEN ReqMinLevel BETWEEN 2 AND 10  THEN CASE WHEN ItemNum % 3 = 1 THEN 2550   WHEN ItemNum % 3 = 2 THEN 4600   ELSE 3400   END\par
+        WHEN ReqMinLevel BETWEEN 11 AND 20 THEN CASE WHEN ItemNum % 3 = 1 THEN 5100   WHEN ItemNum % 3 = 2 THEN 9200   ELSE 6800   END\par
+        WHEN ReqMinLevel BETWEEN 21 AND 30 THEN CASE WHEN ItemNum % 3 = 1 THEN 10200  WHEN ItemNum % 3 = 2 THEN 18400  ELSE 13600  END\par
+        WHEN ReqMinLevel BETWEEN 31 AND 40 THEN CASE WHEN ItemNum % 3 = 1 THEN 18700  WHEN ItemNum % 3 = 2 THEN 33500  ELSE 25000  END\par
+        WHEN ReqMinLevel BETWEEN 41 AND 50 THEN CASE WHEN ItemNum % 3 = 1 THEN 32300  WHEN ItemNum % 3 = 2 THEN 58000  ELSE 43000  END\par
+        WHEN ReqMinLevel BETWEEN 51 AND 60 THEN CASE WHEN ItemNum % 3 = 1 THEN 51000  WHEN ItemNum % 3 = 2 THEN 92000  ELSE 68000  END\par
+        WHEN ReqMinLevel BETWEEN 61 AND 70 THEN CASE WHEN ItemNum % 3 = 1 THEN 76500  WHEN ItemNum % 3 = 2 THEN 138000 ELSE 102000 END\par
+        WHEN ReqMinLevel BETWEEN 71 AND 80 THEN CASE WHEN ItemNum % 3 = 1 THEN 110500 WHEN ItemNum % 3 = 2 THEN 198000 ELSE 148000 END\par
+        WHEN ReqMinLevel BETWEEN 81 AND 90 THEN CASE WHEN ItemNum % 3 = 1 THEN 153000 WHEN ItemNum % 3 = 2 THEN 275000 ELSE 205000 END\par
+        ELSE                                    CASE WHEN ItemNum % 3 = 1 THEN 212500 WHEN ItemNum % 3 = 2 THEN 380000 ELSE 285000 END\par
+    END,\par
+    DestParameter2 = 89,\par
+    ParameterValue2 = CASE\par
+        WHEN ReqMinLevel BETWEEN 2 AND 10  THEN CASE WHEN ItemNum % 3 = 1 THEN 2700   WHEN ItemNum % 3 = 2 THEN 4300   ELSE 3500   END\par
+        WHEN ReqMinLevel BETWEEN 11 AND 20 THEN CASE WHEN ItemNum % 3 = 1 THEN 5400   WHEN ItemNum % 3 = 2 THEN 8600   ELSE 7000   END\par
+        WHEN ReqMinLevel BETWEEN 21 AND 30 THEN CASE WHEN ItemNum % 3 = 1 THEN 10800  WHEN ItemNum % 3 = 2 THEN 17200  ELSE 14000  END\par
+        WHEN ReqMinLevel BETWEEN 31 AND 40 THEN CASE WHEN ItemNum % 3 = 1 THEN 19800  WHEN ItemNum % 3 = 2 THEN 31500  ELSE 25500  END\par
+        WHEN ReqMinLevel BETWEEN 41 AND 50 THEN CASE WHEN ItemNum % 3 = 1 THEN 34200  WHEN ItemNum % 3 = 2 THEN 54000  ELSE 44000  END\par
+        WHEN ReqMinLevel BETWEEN 51 AND 60 THEN CASE WHEN ItemNum % 3 = 1 THEN 54000  WHEN ItemNum % 3 = 2 THEN 86000  ELSE 70000  END\par
+        WHEN ReqMinLevel BETWEEN 61 AND 70 THEN CASE WHEN ItemNum % 3 = 1 THEN 81000  WHEN ItemNum % 3 = 2 THEN 128000 ELSE 105000 END\par
+        WHEN ReqMinLevel BETWEEN 71 AND 80 THEN CASE WHEN ItemNum % 3 = 1 THEN 117000 WHEN ItemNum % 3 = 2 THEN 185000 ELSE 152000 END\par
+        WHEN ReqMinLevel BETWEEN 81 AND 90 THEN CASE WHEN ItemNum % 3 = 1 THEN 162000 WHEN ItemNum % 3 = 2 THEN 255000 ELSE 210000 END\par
+        ELSE                                    CASE WHEN ItemNum % 3 = 1 THEN 225000 WHEN ItemNum % 3 = 2 THEN 355000 ELSE 290000 END\par
+    END,\par
+    DestParameter3 = 160,\par
+    ParameterValue3 = CASE\par
+        WHEN ReqMinLevel BETWEEN 2 AND 10  THEN 80\par
+        WHEN ReqMinLevel BETWEEN 11 AND 20 THEN 120\par
+        WHEN ReqMinLevel BETWEEN 21 AND 30 THEN 180\par
+        WHEN ReqMinLevel BETWEEN 31 AND 40 THEN 260\par
+        WHEN ReqMinLevel BETWEEN 41 AND 50 THEN 380\par
+        WHEN ReqMinLevel BETWEEN 51 AND 60 THEN 550\par
+        WHEN ReqMinLevel BETWEEN 61 AND 70 THEN 750\par
+        WHEN ReqMinLevel BETWEEN 71 AND 80 THEN 1000\par
+        WHEN ReqMinLevel BETWEEN 81 AND 90 THEN 1350\par
+        ELSE 1800\par
+    END,\par
+    DestParameter4 = 14,\par
+    ParameterValue4 = CASE\par
+        WHEN ReqMinLevel BETWEEN 2 AND 10  THEN 1200\par
+        WHEN ReqMinLevel BETWEEN 11 AND 20 THEN 1300\par
+        WHEN ReqMinLevel BETWEEN 21 AND 30 THEN 1400\par
+        WHEN ReqMinLevel BETWEEN 31 AND 40 THEN 1500\par
+        WHEN ReqMinLevel BETWEEN 41 AND 50 THEN 1600\par
+        WHEN ReqMinLevel BETWEEN 51 AND 60 THEN 1700\par
+        WHEN ReqMinLevel BETWEEN 61 AND 70 THEN 1800\par
+        WHEN ReqMinLevel BETWEEN 71 AND 80 THEN 1900\par
+        WHEN ReqMinLevel BETWEEN 81 AND 90 THEN 2000\par
+        ELSE 2200\par
+    END\par
+WHERE Kind = 16\par
+  AND ItemNum NOT BETWEEN 8510001 AND 8510060\par
+  AND ItemNum IN (SELECT ItemNum FROM dbo.ti_Shop)\par
+  AND ItemNum NOT IN (SELECT ItemNum FROM atum2_db_account_EP2backup.dbo.ti_Shop);\par
+\par
+SELECT s.UniqueNumber, s.ItemNum, ISNULL(i.ReqMinLevel, 0) AS Lv\par
+INTO #SortShop\par
+FROM dbo.ti_Shop s\par
+LEFT JOIN dbo.ti_Item i ON s.ItemNum = i.ItemNum;\par
+\par
+TRUNCATE TABLE dbo.ti_Shop;\par
+\par
+INSERT INTO dbo.ti_Shop (ShopOrder, UniqueNumber, ItemNum)\par
+SELECT ROW_NUMBER() OVER (ORDER BY UniqueNumber ASC, Lv DESC, ItemNum DESC), UniqueNumber, ItemNum\par
+FROM #SortShop;\par
+\par
+DROP TABLE #SortShop;\par
+\par
+---------------------------------------------------------------------------------------\par
+\par
+Explication d\'e9taill\'e9e (pour ton Bloc-notes) :\par
+\par
+\f1\bullet  Ajout des 300 Gears hors boutique (INSERT INTO dbo.ti_Shop) : Rend vendables les 300 Gears de niveau 5 \f0\'e0 100 dans BCU (9006), ANI (9106) et Freeska (9289) tout en \'e9pargnant les 32 Gears d'origine (1, 15, 25, 35, 43, 45, 48).\par
+\f1\bullet  Ajout des 60 Ch\f0\'e2ssis progressifs (#C60 \f2\u8594?\f0  8510001..8510060) : Cr\'e9e 30 Ch\'e2ssis Solo (Shock, Storm, Healer, Tank) et 30 Ch\'e2ssis Hybrides (Hyb3 \'e0 Hyb6) d\'e9bloqu\'e9s tous les 10 niveaux (Lv. 2, 12, 22, 32, 42, 52, 62, 72, 82, 92) avec ReqUnitKind = 65535 (pilotage et achat libres par toutes les classes).\par
+\f1\bullet  Stats & Poids calibr\f0\'e9s (UPDATE dbo.ti_Item) : Applique les 4 stats permanentes (13 HP, 89 Shield, 160 Dro\'efde R\'e9parateur HP/s, 14 Post-Combustion/Fuel) + les 2 attributs natifs par arch\'e9type (Defense uniquement sur les Tanks/Lourds, HitRate Ciblage et Luck Critique/Esquive), avec un Weight entre 10 et 32 pour que les Tanks soient lourds et lents tout en gardant le booster (Barre Espace) 100 % fonctionnel.\par
+\f1\bullet  Prix progressifs & Tri haut\f2\u8594?\f0 bas (#SortShop) : \'c9chelonne les prix de 0 SPI (Lv. 2) \'e0 550 000 SPI (Lv. 92\f1\endash 100) et trie ShopOrder en Lv DESC, ItemNum DESC afin que les vaisseaux bas niveau s'affichent tout en haut et les hauts niveaux tout en bas.\par
+\f0 ----------------------------------------------------------------------------------------\par
+2\f3 . \f0 Commande\f3  \f0 d'annulation\f3  \f0 compl\'e8te\f3  \f0 des\f3  \f0 Gears\par
+\par
+USE\f3  \f0 atum2\f3 _\f0 db\f3 _\f0 account\f3 ;\f0\par
+\par
+DELETE\f3  \f0 FROM\f3  \f0 dbo\f3 .\f0 ti\f3 _\f0 Shop\f3  \f0 WHERE\f3  \f0 ItemNum\f3  \f0 BETWEEN\f3  \f0 8510001\f3  \f0 AND\f3  \f0 8510999\f3 ;\f0\par
+DELETE\f3  \f0 FROM\f3  \f0 dbo\f3 .\f0 ti\f3 _\f0 Item\f3  \f0 WHERE\f3  \f0 ItemNum\f3  \f0 BETWEEN\f3  \f0 8510001\f3  \f0 AND\f3  \f0 8510999\f3 ;\f0\par
+\par
+DELETE\f3  \f0 FROM\f3  \f0 dbo\f3 .\f0 ti\f3 _\f0 Shop\par
+WHERE\f3  \f0 UniqueNumber\f3  \f0 IN\f3  (\f0 9006\f3 , \f0 9106\f3 , \f0 9289\f3 )\f0\par
+\f3   \f0 AND\f3  \f0 ItemNum\f3  \f0 IN\f3  (\f0\par
+\f3       \f0 SELECT\f3  \f0 ItemNum\f3  \f0 FROM\f3  \f0 atum2\f3 _\f0 db\f3 _\f0 account\f3 _\f0 EP2backup\f3 .\f0 dbo\f3 .\f0 ti\f3 _\f0 Item\par
+\f3       \f0 WHERE\f3  \f0 Kind\f3  = \f0 16\f3  \f0 AND\f3  \f0 ReqMinLevel\f3  \f0 BETWEEN\f3  \f0 2\f3  \f0 AND\f3  \f0 100\par
+\f3         \f0 AND\f3  \f0 ItemNum\f3  \f0 NOT\f3  \f0 IN\f3  (\f0 SELECT\f3  \f0 DISTINCT\f3  \f0 ItemNum\f3  \f0 FROM\f3  \f0 atum2\f3 _\f0 db\f3 _\f0 account\f3 _\f0 EP2backup\f3 .\f0 dbo\f3 .\f0 ti\f3 _\f0 Shop\f3  \f0 WHERE\f3  \f0 ItemNum\f3  \f0 IS\f3  \f0 NOT\f3  \f0 NULL\f3 )\f0\par
+\f3   );\f0\par
+\par
+UPDATE\f3  \f0 act\par
+SET\f3  \f0 act\f3 .\f0 ReqUnitKind\f3  = \f0 bck\f3 .\f0 ReqUnitKind\f3 ,\f0\par
+\f3     \f0 act\f3 .\f0 Price\f3  = \f0 bck\f3 .\f0 Price\f3 ,\f0\par
+\f3     \f0 act\f3 .\f0 Weight\f3  = \f0 bck\f3 .\f0 Weight\f3 ,\f0\par
+\f3     \f0 act\f3 .\f0 Defense\f3  = \f0 bck\f3 .\f0 Defense\f3 ,\f0\par
+\f3     \f0 act\f3 .\f0 HitRate\f3  = \f0 bck\f3 .\f0 HitRate\f3 ,\f0\par
+\f3     \f0 act\f3 .\f0 Luck\f3  = \f0 bck\f3 .\f0 Luck\f3 ,\f0\par
+\f3     \f0 act\f3 .\f0 DestParameter1\f3  = \f0 bck\f3 .\f0 DestParameter1\f3 ,\f0\par
+\f3     \f0 act\f3 .\f0 ParameterValue1\f3  = \f0 bck\f3 .\f0 ParameterValue1\f3 ,\f0\par
+\f3     \f0 act\f3 .\f0 DestParameter2\f3  = \f0 bck\f3 .\f0 DestParameter2\f3 ,\f0\par
+\f3     \f0 act\f3 .\f0 ParameterValue2\f3  = \f0 bck\f3 .\f0 ParameterValue2\f3 ,\f0\par
+\f3     \f0 act\f3 .\f0 DestParameter3\f3  = \f0 bck\f3 .\f0 DestParameter3\f3 ,\f0\par
+\f3     \f0 act\f3 .\f0 ParameterValue3\f3  = \f0 bck\f3 .\f0 ParameterValue3\f3 ,\f0\par
+\f3     \f0 act\f3 .\f0 DestParameter4\f3  = \f0 bck\f3 .\f0 DestParameter4\f3 ,\f0\par
+\f3     \f0 act\f3 .\f0 ParameterValue4\f3  = \f0 bck\f3 .\f0 ParameterValue4\par
+FROM\f3  \f0 dbo\f3 .\f0 ti\f3 _\f0 Item\f3  \f0 act\par
+INNER\f3  \f0 JOIN\f3  \f0 atum2\f3 _\f0 db\f3 _\f0 account\f3 _\f0 EP2backup\f3 .\f0 dbo\f3 .\f0 ti\f3 _\f0 Item\f3  \f0 bck\f3  \f0 ON\f3  \f0 act\f3 .\f0 ItemNum\f3  = \f0 bck\f3 .\f0 ItemNum\par
+WHERE\f3  \f0 act\f3 .\f0 Kind\f3  = \f0 16\par
+\f3   \f0 AND\f3  \f0 act\f3 .\f0 ItemNum\f3  \f0 NOT\f3  \f0 IN\f3  (\f0 SELECT\f3  \f0 ItemNum\f3  \f0 FROM\f3  \f0 atum2\f3 _\f0 db\f3 _\f0 account\f3 _\f0 EP2backup\f3 .\f0 dbo\f3 .\f0 ti\f3 _\f0 Shop\f3 );\f0\par
+----------------------------------------------------------------------------------------\par
+\par
+\par
+Explication\f3  \f0 d\'e9taill\'e9e\f3  \f0 de\f3  \f0 l'annulation\f3  (\f0 pour\f3  \f0 ton\f3  \f0 Bloc\f3 -\f0 notes\f3 ) :\f0\par
+\par
+\f2\bullet  Supprime les 60 Ch\f3\'e2ssis (8510001..8510999) et retire les 300 Gears ajout\'e9s des boutiques 9006, 9106 et 9289.\par
+\bullet  Restaure \'e0 l'identique toutes les colonnes (ReqUnitKind, Price, Weight, Defense, HitRate, Luck et DestParameter1..4) des 300 Gears depuis atum2_db_account_EP2backup.\f0\par
+}
+ 

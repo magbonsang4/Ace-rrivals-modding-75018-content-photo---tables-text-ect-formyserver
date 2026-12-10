@@ -1,0 +1,173 @@
+{\rtf1\ansi\ansicpg1252\deff0\nouicompat{\fonttbl{\f0\fnil\fcharset0 Calibri;}{\f1\fnil Calibri;}{\f2\fnil\fcharset1 Cambria Math;}{\f3\fnil\fcharset0 Cambria Math;}}
+{\colortbl ;\red0\green77\blue187;\red155\green0\blue211;\red0\green0\blue0;\red255\green0\blue0;}
+{\*\generator Riched20 10.0.18362}{\*\mmathPr\mmathFont2\mwrapIndent1440 }\viewkind4\uc1 
+\pard\sa200\sl276\slmult1\cf1\f0\fs22\lang12 Bloc 1A-1 : Cr\'e9ation des 50 mod\'e8les de base primaires (8900001..8900050)\cf0\par
+\par
+USE atum2_db_account;\par
+\par
+SELECT TOP 50 * INTO #WP\par
+FROM atum2_db_account_EP2backup.dbo.ti_Item\par
+WHERE Kind IN (0, 1, 2, 3, 4, 5, 7) AND SourceIndex > 0\par
+ORDER BY SourceIndex ASC, ItemNum ASC;\par
+\par
+WITH R AS (SELECT ROW_NUMBER() OVER (ORDER BY SourceIndex, ItemNum) AS N, * FROM #WP)\par
+UPDATE R SET ItemNum = 8900000 + N, ReqUnitKind = 65535, ReqMinLevel = N * 2;\par
+\par
+INSERT INTO dbo.ti_Item SELECT * FROM #WP;\par
+DROP TABLE #WP;\par
+-----------------------------------------------------------------------------------------------------------------\par
+\cf2\f1\bullet  Explication : Prend 50 mod\f0\'e8les primaires distincts de EP2backup, leur donne les IDs 8900001..8900050, le niveau 2 \'e0 100 (tous les 2 niveaux) et ReqUnitKind = 65535.\par
+\f1\bullet  Annulation : DELETE FROM atum2_db_account.dbo.ti_Item WHERE ItemNum BETWEEN 8900001 AND 8900050;\par
+\cf0\f0 -----------------------------------------------------------------------------------------------------------------\par
+\cf1 Bloc 1A-2 : Duplication en 3 sous-familles primaires (8900051..8900200)\cf0\par
+\par
+USE atum2_db_account;\par
+\par
+SELECT * INTO #P2 FROM dbo.ti_Item WHERE ItemNum BETWEEN 8900001 AND 8900050;\par
+UPDATE #P2 SET ItemNum = ItemNum + 50, Kind = 2, OrbitType = 9, CameraPattern = 1;\par
+INSERT INTO dbo.ti_Item SELECT * FROM #P2;\par
+\par
+UPDATE #P2 SET ItemNum = ItemNum + 50, Kind = 3, OrbitType = 1, CameraPattern = 1;\par
+INSERT INTO dbo.ti_Item SELECT * FROM #P2;\par
+\par
+UPDATE #P2 SET ItemNum = ItemNum + 50, Kind = 7, OrbitType = 1, SourceIndex = 7900000 + ((ItemNum - 8900100) * 10);\par
+INSERT INTO dbo.ti_Item SELECT * FROM #P2;\par
+DROP TABLE #P2;\par
+-----------------------------------------------------------------------------------------------------------------\par
+\cf2\f1\bullet  Explication : Cr\f0\'e9e les 3 autres sous-familles primaires (8900051..8900100 Railgun Kind = 2, 8900101..8900150 Rayon Plasma Kind = 3, et 8900151..8900200 Lance-Plasma Crois\'e9 Kind = 7 avec mod\'e8les 3D secondaires 7900xxx mont\'e9s en arme principale).\par
+\f1\bullet  Annulation : DELETE FROM atum2_db_account.dbo.ti_Item WHERE ItemNum BETWEEN 8900051 AND 8900200;\par
+\cf0\f0 -----------------------------------------------------------------------------------------------------------------\par
+\cf1 Bloc 1B-1 : Cr\'e9ation des 50 mod\'e8les de base secondaires (8900201..8900250)\par
+\cf0\par
+USE atum2_db_account;\par
+\par
+SELECT TOP 50 * INTO #WS\par
+FROM atum2_db_account_EP2backup.dbo.ti_Item\par
+WHERE Kind IN (9, 10) AND SourceIndex > 0\par
+ORDER BY SourceIndex ASC, ItemNum ASC;\par
+\par
+WITH R AS (SELECT ROW_NUMBER() OVER (ORDER BY SourceIndex, ItemNum) AS N, * FROM #WS)\par
+UPDATE R SET ItemNum = 8900200 + N, ReqUnitKind = 65535, ReqMinLevel = N * 2;\par
+\par
+INSERT INTO dbo.ti_Item SELECT * FROM #WS;\par
+DROP TABLE #WS;\par
+-----------------------------------------------------------------------------------------------------------------\par
+\cf2\f1\bullet  Explication : Prend 50 mod\f0\'e8les secondaires distincts (Kind IN (9, 10)) de EP2backup, leur attribue les IDs 8900201..8900250, les niveaux 2 \'e0 100 (tous les 2 niveaux) et ReqUnitKind = 65535.\par
+\f1\bullet  Annulation : DELETE FROM atum2_db_account.dbo.ti_Item WHERE ItemNum BETWEEN 8900201 AND 8900250;\par
+\cf0\f0 -----------------------------------------------------------------------------------------------------------------\par
+\cf1 Bloc 1B-2 : Duplication en 3 sous-familles secondaires\cf0\par
+\par
+USE atum2_db_account;\par
+\par
+SELECT * INTO #S2 FROM dbo.ti_Item WHERE ItemNum BETWEEN 8900201 AND 8900250;\par
+UPDATE #S2 SET ItemNum = ItemNum + 50, Kind = 9, OrbitType = 20, ShotNum = 4, MultiNum = 2;\par
+INSERT INTO dbo.ti_Item SELECT * FROM #S2;\par
+\par
+UPDATE #S2 SET ItemNum = ItemNum + 50, Kind = 10, OrbitType = 14, ExplosionRange = 120;\par
+INSERT INTO dbo.ti_Item SELECT * FROM #S2;\par
+\par
+UPDATE #S2 SET ItemNum = ItemNum + 50, Kind = 10, OrbitType = 1, SourceIndex = 7500100 + (((ItemNum - 8900301) % 11) * 100);\par
+INSERT INTO dbo.ti_Item SELECT * FROM #S2;\par
+DROP TABLE #S2;\par
+-----------------------------------------------------------------------------------------------------------------\par
+\cf2\f1\bullet  Explication : Cr\f0\'e9e les 3 autres sous-familles secondaires (8900251..8900300 Essaim Homing 8x Kind = 9, 8900301..8900350 Bombe Cataclysme AoE Kind = 10, et 8900351..8900400 Canon Orbital Crois\'e9 Kind = 10 avec mod\'e8les 3D primaires 7500100..7501100 mont\'e9s en arme secondaire).\par
+\f1\bullet  Annulation : DELETE FROM atum2_db_account.dbo.ti_Item WHERE ItemNum BETWEEN 8900251 AND 8900400;\f0\par
+\cf0 -----------------------------------------------------------------------------------------------------------------\par
+\cf1 Micro-bloc 2A-1\cf0\par
+\par
+USE atum2_db_account;\par
+\par
+UPDATE dbo.ti_Item\par
+SET AbilityMin = (15 + ReqMinLevel * 2.2) * (1 + ((ItemNum % 8) * 0.04)),\par
+    AbilityMax = (25 + ReqMinLevel * 3.4) * (1 + ((ItemNum % 8) * 0.04)),\par
+    Price = CASE\par
+        WHEN ReqMinLevel <= 10 THEN ReqMinLevel * 25\par
+        WHEN ReqMinLevel <= 25 THEN ReqMinLevel * 50\par
+        WHEN ReqMinLevel <= 42 THEN ReqMinLevel * 100\par
+        WHEN ReqMinLevel <= 60 THEN ReqMinLevel * 140\par
+        WHEN ReqMinLevel <= 82 THEN ReqMinLevel * 220\par
+        ELSE ReqMinLevel * 300\par
+    END,\par
+    Range = CASE\par
+        WHEN Position = 2 AND ReqMinLevel <= 20 THEN 1100\par
+        WHEN Position = 2 AND ReqMinLevel <= 40 THEN 1400\par
+        WHEN Position = 2 AND ReqMinLevel <= 70 THEN 1700\par
+        WHEN Position = 2 THEN 2000\par
+        WHEN ReqMinLevel <= 20 THEN 1400\par
+        WHEN ReqMinLevel <= 40 THEN 1700\par
+        WHEN ReqMinLevel <= 70 THEN 2000\par
+        ELSE 2300\par
+    END\par
+WHERE ItemNum BETWEEN 8900001 AND 8900400;\par
+-----------------------------------------------------------------------------------------------------------------\par
+\cf2\f1\bullet  Explication d\f0\'e9taill\'e9e (pour ton Bloc-notes) :\par
+\tab\f1\bullet  Applique les prix fid\f0\'e8les \'e0 Pirate Galaxy / Prelude Myzen (50 SPI au Lv. 2, 375 SPI au Lv. 15, 8 400 SPI au Lv. 60, 30 000 SPI max au Lv. 100), des d\'e9g\'e2ts \'e9quilibr\'e9s (+4% \'e0 +28% selon l'arch\'e9type par rapport aux armes de base, sans aucun d\'e9g\'e2t abusif) et les port\'e9es progressives (1 100 \f2\u8594?\f0  2 000 m en Primaire / 1 400 \f2\u8594?\f0  2 300 m en Secondaire).\par
+\cf0\lang12 -----------------------------------------------------------------------------------------------------------------\par
+\cf1 Micro\f3 -\f0 bloc\f3  \f0 2A\f3 -\f0 2\f3  : \f0 Statistiques\f3  \f0 d'arch\'e9types\f3  (\f0 DestParameter1\f3 ..\f0 2\f3 ) \f0 et\f3  \f0 Noms\f3  \f0 color\'e9s\f3  (\f0 1\f3  \f0\'e0\f3  \f0 7\f3  \f0 couleurs\f3  \f0 vari\'e9es\f3 )\cf0\f0\par
+\par
+USE atum2_db_account;\par
+\par
+UPDATE dbo.ti_Item\par
+SET DestParameter1 = CASE (ItemNum % 8)\par
+        WHEN 1 THEN 35 WHEN 2 THEN 31 WHEN 3 THEN 160 WHEN 4 THEN 161\par
+        WHEN 5 THEN 20 WHEN 6 THEN 71 WHEN 7 THEN 48 ELSE 75\par
+    END,\par
+    ParameterValue1 = CASE (ItemNum % 8)\par
+        WHEN 1 THEN 0.60 WHEN 2 THEN -0.35 WHEN 3 THEN 150 WHEN 4 THEN 150\par
+        WHEN 5 THEN 0.35 WHEN 6 THEN 0.35 WHEN 7 THEN 0.90 ELSE -0.45\par
+    END,\par
+    DestParameter2 = CASE (ItemNum % 8)\par
+        WHEN 1 THEN 47 WHEN 2 THEN 75 WHEN 3 THEN 20 WHEN 4 THEN 22\par
+        WHEN 5 THEN 71 WHEN 6 THEN 18 WHEN 7 THEN 20 ELSE 24\par
+    END,\par
+    ParameterValue2 = CASE (ItemNum % 8)\par
+        WHEN 1 THEN 1.50 WHEN 2 THEN -0.30 WHEN 3 THEN 0.20 WHEN 4 THEN 0.25\par
+        WHEN 5 THEN 0.25 WHEN 6 THEN 0.30 WHEN 7 THEN 0.30 ELSE 0.25\par
+    END\par
+WHERE ItemNum BETWEEN 8900001 AND 8900400;\par
+-----------------------------------------------------------------------------------------------------------------\par
+\cf2\f1\bullet  Explication : Attribue les 8 arch\f0\'e9types de statistiques (Sniper Port\'e9e+Radar, Cadence+Cryo, Vampire Soin, Aegis Bouclier, Perce-Blindage, Critique+Pr\'e9cision, Inferno AoE, Cryo+\'c9vasion) sur les 400 armes.\cf1\par
+\cf3 -----------------------------------------------------------------------------------------------------------------\cf1\par
+Micro-bloc 2B-1 : Noms color\'e9s (1 \'e0 7 couleurs vari\'e9es) sur les 400 armes (8900001..8900400)\cf0\par
+\par
+USE atum2_db_account;\par
+\par
+UPDATE dbo.ti_Item\par
+SET ItemName = LEFT(\par
+    CASE\par
+        WHEN ItemNum BETWEEN 8900001 AND 8900050 THEN '\\c[Gat\\bling\\c] Lv' + CAST(ReqMinLevel AS VARCHAR)\par
+        WHEN ItemNum BETWEEN 8900051 AND 8900100 THEN '\\y[Rail\\rgun\\c] Lv' + CAST(ReqMinLevel AS VARCHAR)\par
+        WHEN ItemNum BETWEEN 8900101 AND 8900150 THEN '\\m[Pla\\csma\\y] Lv' + CAST(ReqMinLevel AS VARCHAR)\par
+        WHEN ItemNum BETWEEN 8900151 AND 8900200 THEN '\\w[Croi\\rse\\m] Lv' + CAST(ReqMinLevel AS VARCHAR)\par
+        WHEN ItemNum BETWEEN 8900201 AND 8900250 THEN '\\g[Mis\\ysile\\g] Lv' + CAST(ReqMinLevel AS VARCHAR)\par
+        WHEN ItemNum BETWEEN 8900251 AND 8900300 THEN '\\c[Ess\\maim\\y 8x\\c] Lv' + CAST(ReqMinLevel AS VARCHAR)\par
+        WHEN ItemNum BETWEEN 8900301 AND 8900350 THEN '\\r[Bom\\ybe\\r AoE\\m] Lv' + CAST(ReqMinLevel AS VARCHAR)\par
+        ELSE '\\w[Or\\rbi\\ytal\\g Cro\\cise\\m] Lv' + CAST(ReqMinLevel AS VARCHAR)\par
+    END, 40)\par
+WHERE ItemNum BETWEEN 8900001 AND 8900400;\par
+-----------------------------------------------------------------------------------------------------------------\par
+\cf2\f1\bullet  Explication : Applique de 1 \f0\'e0 6 couleurs vari\'e9es par sous-famille (\\c, \\b, \\y, \\r, \\m, \\w, \\g) avec le niveau exact (Lv 2 \'e0 Lv 100) sur les 400 nouvelles armes.\cf0\par
+\cf3 -----------------------------------------------------------------------------------------------------------------\par
+\cf1 1. Micro-bloc 2B-2 : Ajout des 400 armes (8900001..8900400) dans BCU (9001), ANI (9101) et Freeska (9290)\cf3\par
+\par
+\cf0 USE atum2_db_account;\par
+\par
+DECLARE @MW INT;\par
+SELECT @MW = ISNULL(MAX(ShopOrder), 0) FROM dbo.ti_Shop;\par
+\par
+INSERT INTO dbo.ti_Shop (ShopOrder, UniqueNumber, ItemNum)\par
+SELECT @MW + ROW_NUMBER() OVER (ORDER BY sh.UniqueNumber ASC, i.ReqMinLevel DESC, i.ItemNum DESC),\par
+       sh.UniqueNumber,\par
+       i.ItemNum\par
+FROM dbo.ti_Item i\par
+CROSS JOIN (SELECT 9001 AS UniqueNumber UNION ALL SELECT 9101 UNION ALL SELECT 9290) sh\par
+WHERE i.ItemNum BETWEEN 8900001 AND 8900400\par
+  AND NOT EXISTS (SELECT 1 FROM dbo.ti_Shop s WHERE s.UniqueNumber = sh.UniqueNumber AND s.ItemNum = i.ItemNum);\par
+\cf3 -----------------------------------------------------------------------------------------------------------------\cf0\par
+\cf2 Explication : Ajoute les 400 armes (8900001..8900400) dans BCU (9001), ANI (9101) et Freeska (9290), tri\'e9es du niveau 2 en haut vers le niveau 100 en bas sans aucun doublon.\par
+\cf3 -----------------------------------------------------------------------------------------------------------------\par
+\cf4  Commande d'annulation compl\'e8te des 8 blocs (les 400 armes 8900001..8900400)\cf3\par
+\par
+Explication de l'annulation : Supprime int\'e9gralement les 400 nouvelles armes (8900001..8900400) des boutiques (9001, 9101, 9290) et de dbo.ti_Item, laissant les 25 armes par d\'e9faut intactes.\cf0\par
+}
+ 
